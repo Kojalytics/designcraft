@@ -1,5 +1,5 @@
 //! Help › About DesignCraft: tabs About · Contributors · Models. About is the splash with the
-//! ArtCraft mark, version, and community links, plus the other ArtCraft
+//! Kojalytics mark, version, and community links, plus the other ArtCraft
 //! apps; Contributors and Models are the compiled-in credits (`crate::credits`).
 
 use designcraft_engine::links;
@@ -12,8 +12,11 @@ use crate::theme::{Tokens, semibold};
 /// ArtCraft brand blue (from `docs/brand/kojalytics-mark.svg`).
 pub const BRAND: Color32 = Color32::from_rgb(0x4e, 0x7b, 0xfb);
 
-/// The ArtCraft mark outline (viewBox -10 -19.42 136.34 136.34), from `docs/brand/kojalytics-mark.svg`.
-const MARK_PATH: &str = "M104.28,49.49L81.55,0h-31.23l-3.17,4.76L14.75,53.63,0,75.85l21.55,21.55,63.79-36.94,16.99,37.04,14.01-21.74-12.06-26.27ZM32.89,65.66l32.42-48.87,10.91,23.77-43.32,25.09Z";
+/// The Kojalytics mark, the "K" of `docs/brand/kojalytics-mark-black.svg` (drawn in the square
+/// 21,17 to 87,83 of its 100×100 viewBox).
+const MARK_PATH: &str = "M27,22L40,22L40,78L27,78Z M45,50L66,22L81,22L60,50Z M52,56L62,46L81,78L66,78Z";
+const MARK_ORIGIN: (f64, f64) = (21.0, 17.0);
+const MARK_SIZE: f64 = 66.0;
 
 /// The other ArtCraft apps (app-page slug, name, what it is) — same list as the README.
 pub const SIBLINGS: &[(&str, &str, &str)] = &[
@@ -28,7 +31,7 @@ pub const SIBLINGS: &[(&str, &str, &str)] = &[
 /// The About window's tabs, in `UiState::about_tab` order (`help.about {tab}` names them in lowercase).
 pub const ABOUT_TABS: [&str; 3] = ["About", "Contributors", "Models"];
 
-/// Paint the ArtCraft mark into `rect` (square), rasterised once per size and cached.
+/// Paint the Kojalytics mark into `rect` (square), rasterised once per size and cached.
 pub fn paint_mark(ui: &egui::Ui, rect: Rect, color: Color32) {
     use designcraft_render::vello_cpu::{self, kurbo, peniko};
     let ctx = ui.ctx();
@@ -38,8 +41,8 @@ pub fn paint_mark(ui: &egui::Ui, rect: Rect, color: Color32) {
     let tex: Option<egui::TextureHandle> = ctx.data(|d| d.get_temp(key));
     let tex = tex.unwrap_or_else(|| {
         let mut rc = vello_cpu::RenderContext::new_with(px as u16, px as u16, vello_cpu::RenderSettings { num_threads: 0, ..Default::default() });
-        let k = px as f64 / 136.34;
-        rc.set_transform(kurbo::Affine::scale(k) * kurbo::Affine::translate((10.0, 19.42)));
+        let k = px as f64 / MARK_SIZE;
+        rc.set_transform(kurbo::Affine::scale(k) * kurbo::Affine::translate((-MARK_ORIGIN.0, -MARK_ORIGIN.1)));
         let [r, g, b, a] = color.to_srgba_unmultiplied();
         rc.set_paint(peniko::Color::from_rgba8(r, g, b, a));
         if let Ok(p) = kurbo::BezPath::from_svg(MARK_PATH) {
