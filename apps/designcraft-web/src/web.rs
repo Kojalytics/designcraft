@@ -400,7 +400,7 @@ impl eframe::App for WebShell {
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        crate::phone::announce_touch(raw);
+        crate::phone::announce_touch(ctx, raw);
         crate::phone::two_finger_pan(ctx, raw);
         let _ = self.graphics.run_if_healthy(|| {
             designcraft_ui_egui::drop_key_name_text(raw, ctx.text_edit_focused() || self.app.canvas_ime());
