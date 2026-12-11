@@ -14,10 +14,10 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon("../../assets/app-icon/designcraft.ico")
-        .set("ProductName", "DesignKoja")
-        .set("FileDescription", "DesignKoja page layout")
+        .set("ProductName", "Koja Layout")
+        .set("FileDescription", "Koja Layout page layout")
         .set("CompanyName", "Kojalytics")
-        .set("LegalCopyright", "Copyright (c) the DesignKoja authors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the Koja Layout authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "designcraft.exe")
         .set("InternalName", "designcraft");
     if let Err(e) = res.compile() {

@@ -338,8 +338,8 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
             });
             // Centred title.
             let title = match app.session.active() {
-                Some(d) => format!("DesignKoja — {}", crate::rtl::isolate(&d.title())),
-                None => "DesignKoja".to_string(),
+                Some(d) => format!("Koja Layout — {}", crate::rtl::isolate(&d.title())),
+                None => "Koja Layout".to_string(),
             };
             // Centred between the menus and the right-hand controls; left out when it won't fit.
             let galley = crate::rtl::plain(ui.ctx(), &title, egui::FontId::proportional(11.5), t.text);
@@ -840,96 +840,119 @@ pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let r = ui.available_rect_before_wrap();
     ui.painter().rect_filled(r, 0.0, t.panel_darker);
+    // A phone-narrow screen: smaller margins, the buttons wrap and the screen scrolls.
+    let narrow = r.width() < START_SCREEN_NARROW;
     ui.scope_builder(
-        egui::UiBuilder::new().max_rect(r.shrink(48.0)).layout(egui::Layout::top_down(if crate::i18n::is_rtl(&app.ui.language) {
-            egui::Align::Max
-        } else {
-            egui::Align::Min
-        })),
+        egui::UiBuilder::new()
+            .max_rect(r.shrink(if narrow { 16.0 } else { 48.0 }))
+            .layout(egui::Layout::top_down(if crate::i18n::is_rtl(&app.ui.language) { egui::Align::Max } else { egui::Align::Min })),
         |ui| {
-            ui.label(crate::rtl::widget(
-                ui,
-                egui::RichText::new(crate::i18n::tr(&app.ui.language, "Welcome to DesignKoja")).font(semibold(28.0)).color(t.text_strong),
-            ));
-            ui.label(crate::rtl::widget(
-                ui,
-                egui::RichText::new(crate::i18n::tr(&app.ui.language, "Page layout for print and screen — fast, open and scriptable."))
-                    .size(15.0)
-                    .color(t.text_dim),
-            ));
-            ui.add_space(24.0);
-            ui.horizontal(|ui| {
-                if ui
-                    .add(
-                        egui::Button::new(crate::rtl::widget(
-                            ui,
-                            egui::RichText::new(crate::i18n::tr(&app.ui.language, "  New file  ")).size(14.0).color(Color32::WHITE),
-                        ))
-                        .fill(t.accent_strong)
-                        .corner_radius(16.0)
-                        .min_size(vec2(0.0, 32.0)),
-                    )
-                    .clicked()
-                {
-                    let _ = app.run("app.newDocumentDialog", json!({}));
-                }
-                if ui
-                    .add(
-                        egui::Button::new(crate::rtl::widget(ui, egui::RichText::new(crate::i18n::tr(&app.ui.language, "  Open  ")).size(14.0)))
-                            .corner_radius(16.0)
-                            .min_size(vec2(0.0, 32.0)),
-                    )
-                    .clicked()
-                {
-                    let _ = app.run("app.openDialog", json!({}));
-                }
-                if ui
-                    .add(
-                        egui::Button::new(crate::rtl::widget(
-                            ui,
-                            egui::RichText::new(crate::i18n::tr(&app.ui.language, "  Open sample magazine  ")).size(14.0),
-                        ))
-                        .corner_radius(16.0)
-                        .min_size(vec2(0.0, 32.0)),
-                    )
-                    .clicked()
-                {
-                    let _ = app.run("file.newSample", json!({}));
-                }
-            });
-            ui.add_space(20.0);
-            community_card(app, ui);
-            recent_files(app, ui);
-            ui.add_space(24.0);
-            ui.label(crate::rtl::widget(
-                ui,
-                egui::RichText::new(crate::i18n::tr(&app.ui.language, "Start a new document")).font(semibold(15.0)).color(t.text_strong),
-            ));
-            ui.add_space(8.0);
-            ui.horizontal_wrapped(|ui| {
-                for p in designcraft_doc::build::PRESETS.iter().filter(|p| p.intent == designcraft_doc::Intent::Print) {
-                    let (cr, resp) = ui.allocate_exact_size(vec2(120.0, 150.0), Sense::click());
-                    let hov = resp.hovered();
-                    ui.painter().rect_filled(cr, 6.0, if hov { t.hover } else { t.panel });
-                    let k = (80.0 / p.width.max(p.height)) as f32;
-                    let pr = egui::Rect::from_center_size(cr.center() - vec2(0.0, 14.0), vec2(p.width as f32 * k, p.height as f32 * k));
-                    ui.painter().rect_filled(pr, 0.0, Color32::from_gray(245));
-                    ui.painter().text(egui::pos2(cr.center().x, cr.max.y - 26.0), egui::Align2::CENTER_CENTER, p.name, semibold(12.0), t.text_strong);
-                    ui.painter().text(
-                        egui::pos2(cr.center().x, cr.max.y - 11.0),
-                        egui::Align2::CENTER_CENTER,
-                        format!("{} × {}", designcraft_geom::format_measure(p.width, p.units), designcraft_geom::format_measure(p.height, p.units)),
-                        egui::FontId::proportional(10.0),
-                        t.text_dim,
-                    );
-                    if resp.clicked() {
-                        let _ = app.run("file.new", json!({"preset": p.name}));
-                    }
-                }
-            });
+            if narrow {
+                egui::ScrollArea::vertical()
+                    .id_salt("start_screen_scroll")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| start_screen_body(app, ui, narrow));
+            } else {
+                start_screen_body(app, ui, narrow);
+            }
         },
     );
     let _ = Content::Unassigned;
+}
+
+/// Narrower than this (logical points), the start screen is laid out for a phone.
+const START_SCREEN_NARROW: f32 = 480.0;
+
+fn start_screen_body(app: &mut DesignApp, ui: &mut egui::Ui, narrow: bool) {
+    let t = Tokens::get(ui.ctx());
+    ui.label(crate::rtl::widget(
+        ui,
+        egui::RichText::new(crate::i18n::tr(&app.ui.language, "Welcome to Koja Layout")).font(semibold(28.0)).color(t.text_strong),
+    ));
+    ui.label(crate::rtl::widget(
+        ui,
+        egui::RichText::new(crate::i18n::tr(&app.ui.language, "Page layout for print and screen — fast, open and scriptable."))
+            .size(15.0)
+            .color(t.text_dim),
+    ));
+    ui.add_space(24.0);
+    let mut buttons = |ui: &mut egui::Ui| {
+        if ui
+            .add(
+                egui::Button::new(crate::rtl::widget(
+                    ui,
+                    egui::RichText::new(crate::i18n::tr(&app.ui.language, "  New file  ")).size(14.0).color(Color32::WHITE),
+                ))
+                .fill(t.accent_strong)
+                .corner_radius(16.0)
+                .min_size(vec2(0.0, 32.0)),
+            )
+            .clicked()
+        {
+            let _ = app.run("app.newDocumentDialog", json!({}));
+        }
+        if ui
+            .add(
+                egui::Button::new(crate::rtl::widget(ui, egui::RichText::new(crate::i18n::tr(&app.ui.language, "  Open  ")).size(14.0)))
+                    .corner_radius(16.0)
+                    .min_size(vec2(0.0, 32.0)),
+            )
+            .clicked()
+        {
+            let _ = app.run("app.openDialog", json!({}));
+        }
+        if ui
+            .add(
+                egui::Button::new(crate::rtl::widget(
+                    ui,
+                    egui::RichText::new(crate::i18n::tr(&app.ui.language, "  Open sample magazine  ")).size(14.0),
+                ))
+                .corner_radius(16.0)
+                .min_size(vec2(0.0, 32.0)),
+            )
+            .clicked()
+        {
+            let _ = app.run("file.newSample", json!({}));
+        }
+    };
+    if narrow {
+        ui.horizontal_wrapped(|ui| {
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+            buttons(ui);
+        });
+    } else {
+        ui.horizontal(buttons);
+    }
+    ui.add_space(20.0);
+    community_card(app, ui);
+    recent_files(app, ui);
+    ui.add_space(24.0);
+    ui.label(crate::rtl::widget(
+        ui,
+        egui::RichText::new(crate::i18n::tr(&app.ui.language, "Start a new document")).font(semibold(15.0)).color(t.text_strong),
+    ));
+    ui.add_space(8.0);
+    ui.horizontal_wrapped(|ui| {
+        for p in designcraft_doc::build::PRESETS.iter().filter(|p| p.intent == designcraft_doc::Intent::Print) {
+            let (cr, resp) = ui.allocate_exact_size(vec2(120.0, 150.0), Sense::click());
+            let hov = resp.hovered();
+            ui.painter().rect_filled(cr, 6.0, if hov { t.hover } else { t.panel });
+            let k = (80.0 / p.width.max(p.height)) as f32;
+            let pr = egui::Rect::from_center_size(cr.center() - vec2(0.0, 14.0), vec2(p.width as f32 * k, p.height as f32 * k));
+            ui.painter().rect_filled(pr, 0.0, Color32::from_gray(245));
+            ui.painter().text(egui::pos2(cr.center().x, cr.max.y - 26.0), egui::Align2::CENTER_CENTER, p.name, semibold(12.0), t.text_strong);
+            ui.painter().text(
+                egui::pos2(cr.center().x, cr.max.y - 11.0),
+                egui::Align2::CENTER_CENTER,
+                format!("{} × {}", designcraft_geom::format_measure(p.width, p.units), designcraft_geom::format_measure(p.height, p.units)),
+                egui::FontId::proportional(10.0),
+                t.text_dim,
+            );
+            if resp.clicked() {
+                let _ = app.run("file.new", json!({"preset": p.name}));
+            }
+        }
+    });
 }
 
 /// Recent files shown on the start screen (File › Open Recent has them all).
@@ -1069,7 +1092,7 @@ fn community_card(app: &mut DesignApp, ui: &mut egui::Ui) {
                 ));
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    for (text, id) in [("DesignKoja page", "help.appPage"), ("kojalytics.com", "help.website")] {
+                    for (text, id) in [("Koja Layout page", "help.appPage"), ("kojalytics.com", "help.website")] {
                         let url = designcraft_engine::links::get(&id[5..]).unwrap_or_default();
                         let l = ui
                             .add(egui::Label::new(egui::RichText::new(text).size(12.0).color(t.accent).underline()).sense(Sense::click()))

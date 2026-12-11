@@ -41,13 +41,13 @@ pub fn start() {
         if let Err(e) = create_error_panel(&document) {
             log::error!("couldn't create graphics error panel: {e:?}");
             if let Some(el) = document.get_element_by_id(LOADING_ID) {
-                el.set_text_content(Some("DesignKoja couldn't start. Reload this page to try again."));
+                el.set_text_content(Some("Koja Layout couldn't start. Reload this page to try again."));
             }
             return;
         }
         let graphics = GraphicsState::default();
         let Some(canvas) = document.get_element_by_id(CANVAS_ID).and_then(|e| e.dyn_into::<web_sys::HtmlCanvasElement>().ok()) else {
-            graphics_failed(&graphics, "DesignKoja failed to start", "Reload this page to try again.", &format!("Missing canvas {CANVAS_ID}."));
+            graphics_failed(&graphics, "Koja Layout failed to start", "Reload this page to try again.", &format!("Missing canvas {CANVAS_ID}."));
             return;
         };
         let mut options = eframe::WebOptions::default();
@@ -73,6 +73,15 @@ pub fn start() {
                     }
                     let inbox: Inbox = Inbox::default();
                     let mut app = DesignApp::new(Session::new(), services(inbox.clone(), cc.egui_ctx.clone()));
+                    // The web build stores no preferences: the interface follows the browser's language.
+                    app.ui.language = browser_language();
+                    if crate::phone::is_phone() {
+                        // Phones: the interface zoomed out through the UI scale preference, and every
+                        // panel hidden but the Tools panel (Window › Show/Hide Panels Except Tools,
+                        // Shift+Tab, shows them again). Neither is stored.
+                        app.ui.ui_scale = crate::phone::zoom();
+                        app.ui.hidden_panels = 2;
+                    }
                     if has_query_flag(&query(), "sample") {
                         let _ = app.run("file.newSample", serde_json::json!({}));
                     }
@@ -100,7 +109,7 @@ pub fn start() {
             Err(e) => {
                 graphics_failed(
                     &graphics,
-                    "DesignKoja failed to start",
+                    "Koja Layout failed to start",
                     "Reload this page to try again. A browser with WebGPU or WebGL2 is required.",
                     &format!("{e:?}"),
                 );
@@ -339,6 +348,25 @@ fn query() -> String {
     web_sys::window().and_then(|w| w.location().search().ok()).unwrap_or_default()
 }
 
+/// The first of the browser's preferred languages (`navigator.languages`) the interface has, as an
+/// `i18n::LANGUAGES` code ("" for English). Only languages in Latin or Cyrillic script: the web
+/// build has no system fonts for the others.
+fn browser_language() -> String {
+    let Some(navigator) = web_sys::window().map(|w| w.navigator()) else { return String::new() };
+    let mut tags: Vec<String> = navigator.languages().iter().filter_map(|v| v.as_string()).collect();
+    tags.extend(navigator.language());
+    for tag in tags {
+        let primary = tag.split(['-', '_']).next().unwrap_or_default().to_ascii_lowercase();
+        match primary.as_str() {
+            "en" => return String::new(),
+            "pt" => return "pt-br".into(),
+            "de" | "fr" | "es" | "it" | "pl" | "cs" | "uk" | "ru" => return primary,
+            _ => {}
+        }
+    }
+    String::new()
+}
+
 /// Wraps the app to read dropped files asynchronously (browsers can't read them synchronously)
 /// and feed them through the inbox.
 struct WebShell {
@@ -398,7 +426,7 @@ fn services(inbox: Inbox, ctx: egui::Context) -> Services {
             } else if request.purpose == "place" {
                 rfd::AsyncFileDialog::new().add_filter("Graphics", IMAGE_EXTS)
             } else {
-                rfd::AsyncFileDialog::new().add_filter("DesignKoja, IDML or InDesign", DOC_EXTS)
+                rfd::AsyncFileDialog::new().add_filter("Koja Layout, IDML or InDesign", DOC_EXTS)
             };
             wasm_bindgen_futures::spawn_local(async move {
                 let Some(file) = dialog.pick_file().await else {
