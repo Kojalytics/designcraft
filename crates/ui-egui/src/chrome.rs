@@ -1070,8 +1070,9 @@ fn recent_preview_texture(ctx: &egui::Context, path: &str, modified: Option<std:
 fn community_card(app: &mut DesignApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     egui::Frame::NONE.fill(t.panel).corner_radius(10.0).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
-        // Wide enough for the longer translations of the line under the title.
-        ui.set_max_width(760.0);
+        // Wide enough for the longer translations of the line under the title, and never wider
+        // than the screen (a phone), or the text runs off it.
+        ui.set_max_width(760.0_f32.min(ui.available_width()));
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(vec2(44.0, 44.0), Sense::hover());
             crate::about::paint_mark(ui, r, crate::about::BRAND);
