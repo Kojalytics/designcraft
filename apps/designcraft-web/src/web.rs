@@ -82,7 +82,8 @@ pub fn start() {
                         app.ui.ui_scale = crate::phone::zoom();
                         app.ui.hidden_panels = 2;
                     }
-                    if has_query_flag(&query(), "sample") {
+                    // Kojalytics: a visit opens the sample magazine, ready to try (`?blank`: the start screen).
+                    if !has_query_flag(&query(), "blank") {
                         let _ = app.run("file.newSample", serde_json::json!({}));
                     }
                     Ok(Box::new(WebShell { app, inbox, graphics: creator_graphics }))
