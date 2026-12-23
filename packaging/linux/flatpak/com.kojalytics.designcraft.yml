@@ -1,4 +1,4 @@
-# Flatpak manifest for DesignKoja, ready for a Flathub submission.
+# Flatpak manifest for Koja Layout, ready for a Flathub submission.
 #
 # Flatpak builds run offline, so the crate sources must be vendored first. From the repo root:
 #

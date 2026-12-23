@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>DesignKoja</string>
+  <string>Koja Layout</string>
   <key>CFBundleName</key>
-  <string>DesignKoja</string>
+  <string>Koja Layout</string>
   <key>CFBundleExecutable</key>
   <string>DesignKoja</string>
   <key>CFBundleIdentifier</key>
@@ -43,7 +43,7 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the DesignKoja authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the Koja Layout authors. MIT OR Apache-2.0.</string>
 
   <!-- The documents Finder, the Dock and Open With hand to the app (an Apple event; see
        apps/designcraft/src/apple_events.rs). -->
@@ -51,13 +51,13 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>DesignKoja Document</string>
+      <string>Koja Layout Document</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>DesignKoja</string>
+      <string>Koja Layout</string>
       <key>LSItemContentTypes</key>
       <array><string>com.kojalytics.designcraft.document</string></array>
     </dict>
@@ -74,7 +74,7 @@
     </dict>
   </array>
 
-  <!-- DesignKoja's own format: a zip package, declared as a document rather than an archive so
+  <!-- Koja Layout's own format: a zip package, declared as a document rather than an archive so
        Finder doesn't offer to expand it. -->
   <key>UTExportedTypeDeclarations</key>
   <array>
@@ -82,14 +82,14 @@
       <key>UTTypeIdentifier</key>
       <string>com.kojalytics.designcraft.document</string>
       <key>UTTypeDescription</key>
-      <string>DesignKoja Document</string>
+      <string>Koja Layout Document</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.composite-content</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>DesignKoja</string>
+      <string>Koja Layout</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=DesignKoja
+Name=Koja Layout
 GenericName=Page Layout
 Comment=Lay out magazines, books and print documents
 Exec=designcraft %F
