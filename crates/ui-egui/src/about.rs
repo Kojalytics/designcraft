@@ -20,12 +20,12 @@ const MARK_SIZE: f64 = 66.0;
 
 /// The other ArtCraft apps (app-page slug, name, what it is) — same list as the README.
 pub const SIBLINGS: &[(&str, &str, &str)] = &[
-    ("photocraft", "PhotoKoja", "image editing"),
-    ("vectorcraft", "VectorKoja", "vector illustration"),
-    ("filmcraft", "FilmKoja", "video editing, color and sound"),
-    ("lightcraft", "LightKoja", "photo library and raw development"),
-    ("pdfcraft", "PdfKoja", "reading, organizing and protecting PDFs"),
-    ("effectcraft", "EffectKoja", "motion graphics and visual effects"),
+    ("photocraft", "Koja Photo", "image editing"),
+    ("vectorcraft", "Koja Vector", "vector illustration"),
+    ("filmcraft", "Koja Video", "video editing, color and sound"),
+    ("lightcraft", "Koja RAW", "photo library and raw development"),
+    ("pdfcraft", "Koja PDF", "reading, organizing and protecting PDFs"),
+    ("effectcraft", "Koja Motion", "motion graphics and visual effects"),
 ];
 
 /// The About window's tabs, in `UiState::about_tab` order (`help.about {tab}` names them in lowercase).
@@ -121,7 +121,7 @@ pub fn show(app: &mut DesignApp, ctx: &egui::Context) {
             ui.add_space(6.0);
             ui.label(crate::rtl::widget(
                 ui,
-                egui::RichText::new(crate::i18n::tr(&app.ui.language, "DesignKoja")).font(semibold(26.0)).color(t.text_strong),
+                egui::RichText::new(crate::i18n::tr(&app.ui.language, "Koja Layout")).font(semibold(26.0)).color(t.text_strong),
             ));
             crate::rtl::label(
                 ui,
@@ -147,7 +147,7 @@ pub fn show(app: &mut DesignApp, ctx: &egui::Context) {
                 // Centre the row of links.
                 let w = 270.0;
                 ui.add_space(((ui.available_width() - w) / 2.0).max(0.0));
-                for (text, key) in [("DesignKoja page", "appPage"), ("kojalytics.com", "website"), ("Report an issue", "issues")] {
+                for (text, key) in [("Koja Layout page", "appPage"), ("kojalytics.com", "website"), ("Report an issue", "issues")] {
                     if link(ui, crate::i18n::tr(&app.ui.language, text), links::get(key).unwrap_or_default(), t.accent) {
                         open = Some(key);
                     }

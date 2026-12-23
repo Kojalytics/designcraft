@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  DesignKoja MSI (WiX Toolset v5: `dotnet tool install -g wix`). Built by package.ps1:
+  Koja Layout MSI (WiX Toolset v5: `dotnet tool install -g wix`). Built by package.ps1:
 
     wix build designcraft.wxs installer-ui.wxs -arch x64 -d Version=1.2.3 -d BinDir=... -d IconPath=... -o out.msi
 
   Per-machine install into Program Files, a Start Menu shortcut, `.designcraft` owned by
-  DesignKoja, and DesignKoja offered under "Open with" for IDML (without taking over the user's
+  Koja Layout, and Koja Layout offered under "Open with" for IDML (without taking over the user's
   default app for it).
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package
-      Name="DesignKoja"
+      Name="Koja Layout"
       Manufacturer="Kojalytics"
       Version="$(var.Version)"
       UpgradeCode="8FD41DE1-1097-52D5-8DCC-08F4F155234D"
       Scope="perMachine"
       Compressed="yes"
       Language="1033">
-    <SummaryInformation Description="DesignKoja page layout and publishing" Manufacturer="Kojalytics" />
+    <SummaryInformation Description="Koja Layout page layout and publishing" Manufacturer="Kojalytics" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
          (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
-        DowngradeErrorMessage="A newer version of DesignKoja is already installed." />
+        DowngradeErrorMessage="A newer version of Koja Layout is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Icon Id="DesigncraftIcon.ico" SourceFile="$(var.IconPath)" />
@@ -37,7 +37,7 @@
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
 
-    <Feature Id="Main" Title="DesignKoja" Level="1">
+    <Feature Id="Main" Title="Koja Layout" Level="1">
       <ComponentGroupRef Id="DesigncraftFiles" />
       <ComponentGroupRef Id="CraftInstallerSettings" />
     </Feature>
@@ -49,13 +49,13 @@
     <ComponentGroup Id="DesigncraftFiles" Directory="INSTALLFOLDER">
       <Component Id="DesigncraftApp" Guid="B7F9C8F6-2E84-59A5-925F-76CA4945626F">
         <File Id="DesigncraftExe" Source="$(var.BinDir)\designcraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="DesignKoja"
-              Description="DesignKoja page layout and publishing" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Koja Layout"
+              Description="Koja Layout page layout and publishing" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
               Icon="DesigncraftIcon.ico" IconIndex="0" />
         </File>
 
-        <!-- .designcraft: DesignKoja's own format; DesignKoja is its default app. -->
-        <ProgId Id="Designcraft.Document" Description="DesignKoja Document" Icon="DesigncraftExe" IconIndex="0">
+        <!-- .designcraft: Koja Layout's own format; Koja Layout is its default app. -->
+        <ProgId Id="Designcraft.Document" Description="Koja Layout Document" Icon="DesigncraftExe" IconIndex="0">
           <Extension Id="designcraft" ContentType="application/x-designcraft">
             <Verb Id="open" Command="Open" TargetFile="DesigncraftExe" Argument="&quot;%1&quot;" />
           </Extension>
@@ -66,7 +66,7 @@
         <RegistryValue Root="HKLM" Key="Software\Classes\.idml\OpenWithProgids" Name="Designcraft.Idml" Value="" Type="string" />
 
         <!-- "Open with" app list and the Run dialog (Win+R "designcraft"). -->
-        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\designcraft.exe" Name="FriendlyAppName" Value="DesignKoja" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\designcraft.exe" Name="FriendlyAppName" Value="Koja Layout" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\designcraft.exe\shell\open\command" Value="&quot;[#DesigncraftExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\designcraft.exe\SupportedTypes" Name=".designcraft" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\designcraft.exe\SupportedTypes" Name=".idml" Value="" Type="string" />

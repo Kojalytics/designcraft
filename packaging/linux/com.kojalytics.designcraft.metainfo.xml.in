@@ -5,14 +5,14 @@
   <id>com.kojalytics.designcraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>DesignKoja</name>
+  <name>Koja Layout</name>
   <summary>Lay out magazines, books and print documents</summary>
   <developer id="com.kojalytics">
     <name>Learning Machines LLC</name>
   </developer>
   <description>
     <p>
-      DesignKoja is a page layout. Lay out magazines, books and print documents
+      Koja Layout is a page layout. Lay out magazines, books and print documents
     </p>
   </description>
   <launchable type="desktop-id">com.kojalytics.designcraft.desktop</launchable>

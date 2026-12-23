@@ -58,7 +58,7 @@ if (-not $haveCert -and -not $haveAzure -and -not $haveESigner) {
 }
 
 $script:SignTool = Find-SignTool
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'DesignKoja', '/du', 'https://www.kojalytics.com/software')
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'Koja Layout', '/du', 'https://www.kojalytics.com/software')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "designcraft-sign-$([IO.Path]::GetRandomFileName())"
 New-Item -ItemType Directory -Path $tmp | Out-Null
 
